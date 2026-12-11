@@ -64,6 +64,8 @@ input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-
 .card{flex:0 0 88%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(20,40,100,.10)}
 .pic{position:relative;aspect-ratio:16/10;background:#ccd}
 .pic svg{width:100%;height:100%;display:block}
+.pic .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .aitag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:12px;padding:2px 8px}
 .pic .ttl{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 10px;color:#fff;font-weight:900;font-size:19px;line-height:1.25;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .fav{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.45);color:#fff;padding:0 14px;border-radius:22px;font-size:14px}
 .fav[aria-pressed=true]{background:var(--acc);color:#18213a}
@@ -202,8 +204,11 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:84px;border:1px solid
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ===== 物件資料 =====
+// 放照片：把照片上傳到 photos 資料夾，再在該物件加上 img:'photos/檔名.jpg'
+// 例：{id:'h1', ... , img:'photos/h1.jpg'}　租屋物件 R 也一樣
 const H=[
- {id:'h1',t:'國中對面三房｜方正格局｜一層兩戶',z:'板橋區',road:'重慶路',c:'書香園',p:1495,o:1598,ping:29.12,f:'2 樓',r:3,lv:2,b:1,age:38,fee:'每坪 30 元',sun:'客廳面東，早上採光佳',sch:'步行 1 分鐘到國中，國小約 8 分鐘',mrt:'騎車約 6 分鐘到捷運站',wall:'#8e9bb8',floor:'#e9e6df'},
+ {id:'h1',t:'國中對面三房｜方正格局｜一層兩戶',z:'板橋區',road:'重慶路',c:'書香園',p:1495,o:1598,ping:29.12,f:'2 樓',r:3,lv:2,b:1,age:38,fee:'每坪 30 元',sun:'客廳面東，早上採光佳',sch:'步行 1 分鐘到國中，國小約 8 分鐘',mrt:'騎車約 6 分鐘到捷運站',wall:'#8e9bb8',floor:'#e9e6df',img:'h1.jpg'},
  {id:'h2',t:'近捷運兩房｜邊間採光｜電梯大樓',z:'中和區',road:'中山路三段',c:'晴光雅苑',p:1180,o:1250,ping:24.6,f:'7 樓',r:2,lv:2,b:1,age:22,fee:'每坪 55 元',sun:'邊間三面採光',sch:'國小步行約 10 分鐘',mrt:'步行約 7 分鐘到捷運站',wall:'#d9c7a8',floor:'#b88a5a'},
  {id:'h3',t:'新莊副都心｜三房平車｜景觀戶',z:'新莊區',road:'中平路',c:'翠岸綠境',p:1880,o:1960,ping:38.4,f:'15 樓',r:3,lv:2,b:2,age:9,fee:'每坪 85 元',sun:'高樓層遠眺河岸',sch:'學區國中約 12 分鐘',mrt:'步行約 9 分鐘到捷運站',wall:'#e7e3da',floor:'#9c7a58'},
  {id:'h4',t:'永和小資首選｜整理好兩房',z:'永和區',road:'竹林路',c:'竹林華廈',p:888,o:888,ping:21.3,f:'4 樓',r:2,lv:1,b:1,age:41,fee:'無管理費',sun:'前後陽台通風好',sch:'國小步行約 5 分鐘',mrt:'公車可直達捷運站',wall:'#b7c9b9',floor:'#ece8e0'},
@@ -224,9 +229,14 @@ function room(h,o={}){
  const furn=o.empty?'':`<rect x="40" y="150" width="120" height="36" rx="8" fill="${s.sofa}"/><rect x="36" y="134" width="128" height="22" rx="8" fill="${s.sofa}" opacity=".85"/><rect x="180" y="168" width="70" height="8" rx="3" fill="#6b4f3a"/><rect x="186" y="176" width="6" height="14" fill="#6b4f3a"/><rect x="238" y="176" width="6" height="14" fill="#6b4f3a"/><ellipse cx="150" cy="200" rx="90" ry="8" fill="#000" opacity=".12"/><path d="M290 150c0-14 18-20 18-34 6 14 14 18 10 34z" fill="#5f8f5a"/><rect x="292" y="150" width="22" height="30" rx="3" fill="#d6cfc4"/>`;
  return `<svg viewBox="0 0 340 212" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="340" height="140" fill="${s.wall}"/><polygon points="0,140 340,140 340,212 0,212" fill="${s.floor}"/><path d="M0 140h340" stroke="#000" opacity=".12"/><g fill="#fff" opacity=".9"><rect x="40" y="30" width="110" height="70" rx="2"/></g><g stroke="${s.wall}" stroke-width="3"><path d="M95 30v70M40 65h110"/></g><rect x="40" y="30" width="110" height="70" fill="#bfe0f5" opacity=".35"/><rect x="230" y="50" width="52" height="90" fill="#7a2c2c"/><circle cx="274" cy="98" r="3" fill="#e9c46a"/><path d="M170 0v14" stroke="#555"/><ellipse cx="170" cy="20" rx="16" ry="6" fill="#fff"/><polygon points="0,212 70,140 0,140" fill="#000" opacity=".05"/>${furn}</svg>`}
 
+// 有照片就顯示照片；AI 換裝或清空時改顯示插畫示意圖；照片載入失敗自動改回插畫
+function pic(h,o={}){
+ const showPhoto=h.img&&!o.empty&&(!o.sty||o.sty==='原始');
+ return room(h,o)+(showPhoto?`<img class="photo" src="${esc(h.img)}" alt="${esc(h.t)}" loading="lazy" onerror="this.remove()">`:'')+(h.img&&!showPhoto?'<span class="aitag">AI 示意圖</span>':'');
+}
 function card(h){
  const st=state[h.id],f=favs.includes(h.id),d=h.o-h.p;
- return `<article class="card" id="c-${h.id}"><div class="pic">${room(h,st)}<button class="fav" data-fav="${h.id}" aria-pressed="${f}">${f?'已追蹤':'追蹤'}</button><div class="ttl">${esc(h.t)}</div></div><div class="body"><div class="note">點下方按鈕，體驗 AI 功能</div><div class="ai"><button data-a="tour" data-id="${h.id}">AI 導覽</button><button data-a="style" data-id="${h.id}">AI 換裝</button><button data-a="clear" data-id="${h.id}">${st.empty?'還原家具':'AI 清空'}</button><button data-a="ask" data-id="${h.id}" style="grid-column:span 2">特色問 AI</button><button data-a="comm" data-id="${h.id}">社區問 AI</button></div><div class="price"><b>${h.p.toLocaleString()} 萬</b>${d>0?`<s>${h.o.toLocaleString()} 萬</s><span class="drop">↓${d} 萬</span>`:''}</div><p class="addr">新北市${h.z}${esc(h.road)}<br>建坪 ${h.ping} 坪／${h.f}／${h.r} 房 ${h.lv} 廳 ${h.b} 衛／屋齡 ${h.age} 年</p><div class="comm">${esc(h.c)}</div><div class="act"><button class="alt" data-a="book" data-id="${h.id}">預約看屋</button><button data-a="loanfor" data-id="${h.id}">算月付</button></div></div></article>`}
+ return `<article class="card" id="c-${h.id}"><div class="pic">${pic(h,st)}<button class="fav" data-fav="${h.id}" aria-pressed="${f}">${f?'已追蹤':'追蹤'}</button><div class="ttl">${esc(h.t)}</div></div><div class="body"><div class="note">點下方按鈕，體驗 AI 功能</div><div class="ai"><button data-a="tour" data-id="${h.id}">AI 導覽</button><button data-a="style" data-id="${h.id}">AI 換裝</button><button data-a="clear" data-id="${h.id}">${st.empty?'還原家具':'AI 清空'}</button><button data-a="ask" data-id="${h.id}" style="grid-column:span 2">特色問 AI</button><button data-a="comm" data-id="${h.id}">社區問 AI</button></div><div class="price"><b>${h.p.toLocaleString()} 萬</b>${d>0?`<s>${h.o.toLocaleString()} 萬</s><span class="drop">↓${d} 萬</span>`:''}</div><p class="addr">新北市${h.z}${esc(h.road)}<br>建坪 ${h.ping} 坪／${h.f}／${h.r} 房 ${h.lv} 廳 ${h.b} 衛／屋齡 ${h.age} 年</p><div class="comm">${esc(h.c)}</div><div class="act"><button class="alt" data-a="book" data-id="${h.id}">預約看屋</button><button data-a="loanfor" data-id="${h.id}">算月付</button></div></div></article>`}
 
 function renderRail(){
  const q=$('#q').value.trim();
@@ -234,7 +244,7 @@ function renderRail(){
  $('#rail').innerHTML=list.length?list.map(card).join(''):'<div class="empty">找不到符合的物件，換個關鍵字試試。</div>';
  $('#cnt').textContent=q?`找到 ${list.length} 間`:'精選物件';
 }
-function mini(h,extra){return `<div class="mini"><div class="pic">${room(h,{})}</div><div class="t"><div style="font-weight:700">${esc(h.t)}</div><b>${extra}</b><div class="note">${h.z}／${h.ping} 坪／${h.f}</div></div></div>`}
+function mini(h,extra){return `<div class="mini"><div class="pic">${pic(h,{})}</div><div class="t"><div style="font-weight:700">${esc(h.t)}</div><b>${extra}</b><div class="note">${h.z}／${h.ping} 坪／${h.f}</div></div></div>`}
 
 function renderDeal(){
  const q=$('#dq').value.trim(),z=$('#dz').value;
@@ -271,10 +281,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.tool){return({loan:()=>loanUI(1200),down:downUI,value:valueUI})[b.dataset.tool]()}
  const h=H.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!h)return;
  if(a==='clear'){state[h.id].empty=!state[h.id].empty;const c=$('#c-'+h.id);c.outerHTML=card(h);return}
- if(a==='style'){open(`<h3>AI 換裝：${esc(h.c)}</h3><div class="pic" id="sp" style="border-radius:14px;overflow:hidden">${room(h,state[h.id])}</div><div class="styles">${Object.keys(STY).map(k=>`<button data-sty="${k}" aria-pressed="${state[h.id].sty===k}">${k}</button>`).join('')}</div><p class="note">選一種風格，看看裝潢後的樣子。</p>`);
-  sheet.onclick=ev=>{const s=ev.target.closest('[data-sty]');if(!s)return;state[h.id].sty=s.dataset.sty;$('#sp').innerHTML=room(h,state[h.id]);sheet.querySelectorAll('[data-sty]').forEach(x=>x.setAttribute('aria-pressed',x===s));$('#c-'+h.id).outerHTML=card(h)};return}
+ if(a==='style'){open(`<h3>AI 換裝：${esc(h.c)}</h3><div class="pic" id="sp" style="border-radius:14px;overflow:hidden">${pic(h,state[h.id])}</div><div class="styles">${Object.keys(STY).map(k=>`<button data-sty="${k}" aria-pressed="${state[h.id].sty===k}">${k}</button>`).join('')}</div><p class="note">選一種風格，看看裝潢後的樣子。</p>`);
+  sheet.onclick=ev=>{const s=ev.target.closest('[data-sty]');if(!s)return;state[h.id].sty=s.dataset.sty;$('#sp').innerHTML=pic(h,state[h.id]);sheet.querySelectorAll('[data-sty]').forEach(x=>x.setAttribute('aria-pressed',x===s));$('#c-'+h.id).outerHTML=card(h)};return}
  if(a==='tour'){const st=[`歡迎來到「${h.c}」，這間位在${h.z}${h.road}，${h.f}，建坪 ${h.ping} 坪。`,`格局是 ${h.r} 房 ${h.lv} 廳 ${h.b} 衛，${h.sun}。`,`生活機能：${h.sch}；交通：${h.mrt}。`,`目前開價 ${h.p} 萬，換算每坪約 ${(h.p/h.ping).toFixed(1)} 萬${h.o>h.p?`，已降價 ${h.o-h.p} 萬`:''}。`];let i=0;
-  open(`<h3>AI 導覽</h3><div class="pic" style="border-radius:14px;overflow:hidden">${room(h,state[h.id])}</div><div class="bubble" id="tb"></div><button class="main" id="tn">下一段</button>`);
+  open(`<h3>AI 導覽</h3><div class="pic" style="border-radius:14px;overflow:hidden">${pic(h,state[h.id])}</div><div class="bubble" id="tb"></div><button class="main" id="tn">下一段</button>`);
   const show=()=>{$('#tb').textContent=`（${i+1}/${st.length}）`+st[i];$('#tn').textContent=i<st.length-1?'下一段':'重新播放'};show();$('#tn').onclick=()=>{i=(i+1)%st.length;show()};return}
  if(a==='ask'||a==='comm'){const Q=a==='ask'?{'採光如何？':h.sun,'附近學校？':h.sch,'通勤方便嗎？':h.mrt,'單價划算嗎？':`每坪約 ${(h.p/h.ping).toFixed(1)} 萬，${h.z}示範行情每坪 ${ZP[h.z]} 萬。`}:{'管理費多少？':h.fee,'屋齡多久？':`屋齡約 ${h.age} 年`,'社區最近成交？':D.filter(d=>d[0]===h.c).map(d=>`${d[1]} 成交 ${d[3]} 萬（${d[2]} 坪）`).join('；')||'暫無資料'};
   open(`<h3>${a==='ask'?'特色問 AI':'社區問 AI'}：${esc(h.c)}</h3><div class="chips">${Object.keys(Q).map(k=>`<button data-q="${k}">${k}</button>`).join('')}</div><div id="ans"></div>`);
