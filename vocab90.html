@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>90 天單字小卡</title></head>
+<body><p id="m">小卡載入中…</p>
+<script>
+fetch('https://raw.githubusercontent.com/c200466cherish-spec/-/main/vocab90.html').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){document.open();document.write(t);document.close()}).catch(function(){document.getElementById('m').textContent='載入失敗，請確認網路後重新整理。'});
+</script></body></html>
